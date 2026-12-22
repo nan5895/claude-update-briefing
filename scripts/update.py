@@ -3,6 +3,7 @@
   python scripts/update.py            normal run (used by GitHub Actions)
   python scripts/update.py --seed     mark everything currently published as seen
   python scripts/update.py --dry-run  show what is new, call nothing, write nothing
+  python scripts/update.py --ping     one tiny Claude call to check authentication
 
 Writes docs/updates.json, docs/meta.json and state/seen.json only when there is
 something new, so a quiet run leaves the repository untouched.
@@ -136,8 +137,19 @@ def valid(e, keys):
     return bool(ok)
 
 
+def ping():
+    import anthropic
+
+    r = anthropic.Anthropic().messages.create(
+        model=MODEL, max_tokens=256, output_config={"effort": "low"},
+        messages=[{"role": "user", "content": "Reply with OK."}])
+    print(f"auth ok: model={r.model} stop_reason={r.stop_reason} in={r.usage.input_tokens} out={r.usage.output_tokens}")
+
+
 def main():
     args = set(sys.argv[1:])
+    if "--ping" in args:
+        return ping()
     items, errors = collect.collect()
     for err in errors:
         print("source error:", err)

@@ -18,7 +18,8 @@ GitHub Actions가 30분마다 `scripts/update.py`를 실행합니다.
 
 ## 설정
 
-- 저장소 Secret `ANTHROPIC_API_KEY`가 필요합니다.
+- API 키를 저장하지 않습니다. Anthropic Workload Identity Federation으로 GitHub OIDC 토큰을 교환해 인증합니다(워크플로의 `ANTHROPIC_FEDERATION_RULE_ID` 등, 비밀값 아님). 비용은 Team 플랜 월간 API 크레딧을 링크한 Console 조직의 workspace에서 나갑니다.
+- 인증만 확인하려면 Actions에서 워크플로를 수동 실행하며 `ping`을 체크합니다.
 - 선택: Repository variable 대신 workflow의 `env`에 `BRIEFING_MODEL`, `BRIEFING_MAX_ITEMS`를 넣어 모델과 한 번에 처리할 항목 수를 바꿀 수 있습니다.
 
 ## 직접 돌리기

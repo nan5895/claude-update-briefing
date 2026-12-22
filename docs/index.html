@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 업데이트 브리핑</title>
+<meta name="claude:search" content="Anthropic Claude의 앱, Claude Code, API 업데이트를 Team 플랜 관점에서 정리한 브리핑 페이지입니다. 공식 소스를 30분마다 확인해 자동으로 갱신되며, 항목마다 무엇이 바뀌는지, 해설, 해야 할 일을 적고, 다가오는 마감일을 가로 눈금자로 보여 줍니다. 대상과 중요도로 거르고, 처리한 항목을 체크할 수 있습니다. 릴리스 노트 요약, 체인지로그 다이제스트, 관리자 체크리스트 성격의 페이지입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#151413,#efeae4);--panel:light-dark(#fff,#221f1c);
+--mute:light-dark(#5a5651,#a9a39c);--rule:light-dark(#c9c4bd,#3a3531);--brick:light-dark(#c8371e,#ec5b3f);
+--soft:light-dark(#f4f2ef,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+code{font-size:.92em;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;padding:14px max(5vw,16px);border-bottom:2px solid var(--ink);font-size:14px}
+header.top b{font-size:16px}
+header.top span{color:var(--mute)}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;margin:0 0 16px;font-weight:700;letter-spacing:-.01em;max-width:22ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 8px}
+.lede{font-size:17px;max-width:62ch;margin:0;color:var(--ink)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin:28px 0 0}
+.figs div{display:grid}
+.figs b{font-size:clamp(34px,4vw,48px);line-height:1}
+.figs span{font-size:14px;color:var(--mute)}
+.figs .hot b{color:var(--brick)}
+/* deadline ruler */
+.ruler{position:relative;height:260px;margin-top:8px}
+.ruler .line{position:absolute;left:0;right:0;top:130px;height:6px;background:var(--ink)}
+.ruler .tick{position:absolute;top:122px;width:1px;height:22px;background:var(--ink)}
+.ruler .mon{position:absolute;top:150px;font-size:13px;color:var(--mute);transform:translateX(4px)}
+.mk{position:absolute;width:min(26vw,230px);font-size:14px;line-height:1.4}
+@media(max-width:600px){.mk{font-size:13px}.mk strong{font-size:16px}}
+.mk::before{content:"";position:absolute;left:-1px;width:3px;background:var(--brick)}
+.mk.up{bottom:130px;padding-bottom:12px}.mk.up::before{bottom:0;height:calc(100% + 6px)}
+.mk.dn{top:136px;padding-top:30px}.mk.dn::before{top:0;height:100%}
+.mk .in{padding-left:10px;display:block;text-decoration:none}
+.mk .in:hover strong{text-decoration:underline}
+.mk strong{display:block;font-size:18px}
+.mk em{font-style:normal;color:var(--brick);font-weight:700}
+.mk.today::before{background:var(--ink)}
+.mk.right{transform:translateX(-100%)}.mk.right::before{left:auto;right:-2px}.mk.right .in{padding:0 10px 0 0;text-align:right}
+/* controls */
+.ctl{background:var(--panel);border-block:1px solid var(--rule)}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{font-size:14px;color:var(--mute);margin-right:4px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:22px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;background:var(--bg);color:var(--ink);width:min(100%,260px)}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--brick)}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+/* list */
+#list{margin-top:8px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,.8fr);gap:8px 32px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.row:first-child{border-top:2px solid var(--ink)}
+.row.done{opacity:.55}
+.when{font-size:14px;color:var(--mute);display:grid;gap:6px;align-content:start}
+.when b{font-size:16px;color:var(--ink)}
+.pri{display:inline-block;width:max-content;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;border:1px solid var(--ink)}
+.pri.now{background:var(--brick);border-color:var(--brick);color:#fff}
+.pri.info{border-color:var(--rule);color:var(--mute);font-weight:500}
+.row h3{font-size:20px;line-height:1.3;margin:0 0 8px}
+.row p{margin:0 0 10px}
+.who{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);margin-top:4px}
+.who span{border:1px solid var(--rule);padding:1px 8px;border-radius:10px}
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+details p{color:var(--ink);background:var(--soft);padding:12px 14px;border-radius:6px;margin-top:6px}
+.act{background:var(--panel);border-left:3px solid var(--brick);padding:14px 16px;align-self:start}
+.act h4{margin:0 0 4px;font-size:14px;color:var(--brick)}
+.act p{margin:0 0 8px}
+.act .due{font-weight:700}
+.src{font-size:14px;color:var(--mute)}
+.empty{padding:32px 0;color:var(--mute)}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}.when{grid-auto-flow:column;justify-content:start;align-items:center;gap:12px}}
+/* team */
+.team{background:var(--panel);border-top:2px solid var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px}
+.bars{display:grid;gap:14px;margin:20px 0 8px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center}
+.bar i{display:block;height:26px;background:var(--ink)}
+.bar.pm i{background:var(--brick)}
+.bar small{display:block;font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+ol.chk{list-style:none;padding:0;margin:16px 0 0;border-top:2px solid var(--ink)}
+ol.chk li{padding:14px 0;border-bottom:1px solid var(--rule)}
+ol.chk b{display:block}
+.price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.price div{border-top:1px solid var(--rule);padding-top:10px}
+.price b{font-size:28px;display:block;line-height:1.1}
+.price span{font-size:14px;color:var(--mute)}
+.ent ul{columns:2 300px;column-gap:40px;padding:0;margin:16px 0 0;list-style:none}
+.ent li{break-inside:avoid;padding:10px 0;border-bottom:1px solid var(--rule)}
+footer{font-size:14px;color:var(--mute);border-top:2px solid var(--ink)}
+footer p{max-width:80ch}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><b>Claude 업데이트 브리핑</b><span id="stamp">Team 플랜 기준 · 30분마다 자동 확인</span></header>
+
+<section class="band">
+<div class="wrap">
+<h1 id="headline">Opus 5.6가 기본 모델이 됐고, 1월 22일과 2월 16일 전에 할 일이 있습니다</h1>
+<p class="lede">Anthropic의 앱·Claude Code·API 릴리스 노트에서 Team 플랜 조직과 멤버에게 실제로 영향을 주는 것만 골랐습니다. 항목마다 무엇이 바뀌는지, 왜 중요한지, 무엇을 하면 되는지를 적었습니다.</p>
+<div class="figs" id="figs"></div>
+<div class="ruler" id="ruler" aria-label="다가오는 마감일"></div>
+</div>
+</section>
+
+<section class="ctl band" style="padding-block:16px">
+<div class="wrap">
+<div class="grp" id="gWho"><span>대상</span></div>
+<div class="grp" id="gPri"><span>중요도</span></div>
+<input type="search" id="q" placeholder="검색: 모델, 커넥터, 권한…" aria-label="검색">
+<label class="tg"><input type="checkbox" id="hideDone"> 처리한 항목 숨기기</label>
+</div>
+</section>
+
+<section class="band" style="padding-top:16px">
+<div class="wrap"><div id="list"><p class="empty">업데이트 목록을 불러오는 중…</p></div></div>
+</section>
+
+<section class="team band">
+<div class="wrap cols">
+<div>
+<h2>Team 플랜 한도는 좌석마다 따로입니다</h2>
+<p class="note">세션당 사용량, Pro 플랜 대비. 모든 모델에 걸친 주간 한도가 따로 있고, 한도는 멤버끼리 나누거나 옮길 수 없습니다.</p>
+<div class="bars">
+<div class="bar"><span>Pro<small>개인</small></span><i style="width:16%"></i></div>
+<div class="bar"><span>Standard<small>1.25배</small></span><i style="width:20%"></i></div>
+<div class="bar pm"><span>Premium<small>6.25배</small></span><i style="width:100%"></i></div>
+</div>
+<div class="price">
+<div><b>$25</b><span>Standard 좌석, 월 결제 · 연 결제 시 $20</span></div>
+<div><b>$125</b><span>Premium 좌석, 월 결제 · 연 결제 시 $100</span></div>
+</div>
+<p class="note">미국 기준, 세금 제외. 최소 2명, 최대 150석이며 그 이상은 Enterprise. 지역별 가격은 claude.ai/upgrade에서 확인. 출처: <a href="https://support.claude.com/en/articles/9266767-what-is-the-team-plan">What is the Team plan</a></p>
+</div>
+<div>
+<h2>관리자가 한 번 정해 두면 되는 것</h2>
+<ol class="chk">
+<li><b>사용 크레딧에 월 지출 한도 걸기</b>한도를 다 쓴 멤버가 계속 쓰게 하는 크레딧은 API 표준 요금으로 나가고, 구매 후 12개월에 만료되며 환불되지 않습니다. Organization settings › Usage에서 켜고 한도를 정합니다.</li>
+<li><b>쓰지 않는 별도 과금 서비스는 $0으로</b>사용 크레딧을 꺼도 Code Review와 Claude Tag는 따로 과금됩니다. Services에서 각 서비스의 지출 한도를 $0으로 두면 막힙니다.</li>
+<li><b>자동 프로비저닝 좌석 유형 지정</b>JIT나 SCIM으로 들어온 사용자는 남은 좌석 중 가장 높은 유형을 받습니다. 그룹 매핑으로 좌석 유형을 정해 두지 않으면 Premium 좌석이 먼저 찹니다.</li>
+<li><b>갱신일 전에 좌석 정리</b>좌석 추가와 Premium 승급은 즉시 일할 청구되지만, Standard 강등과 좌석 축소는 다음 갱신일에 반영되고 환불은 없습니다. 좌석 재배정에는 주간 횟수 제한도 있습니다.</li>
+</ol>
+<p class="note">출처: <a href="https://support.claude.com/en/articles/12004354-purchase-and-manage-seats-on-team-plans">Purchase and manage seats</a>, <a href="https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans">Manage usage credits</a></p>
+</div>
+</div>
+</section>
+
+<section class="band ent">
+<div class="wrap">
+<h2>Enterprise 전용 소식은 Team에 해당하지 않습니다</h2>
+<p class="note">같은 기간에 나온 아래 기능은 Enterprise 조직에만 적용됩니다. 150석을 넘거나 감사·보안 요구가 커지면 Enterprise 전환을 검토할 근거가 됩니다.</p>
+<ul>
+<li><b>웹 검색 기본 켜짐 (1월 15일)</b> — 설정을 저장한 적 없는 기존 Enterprise 조직</li>
+<li><b>Auto 모델 라우터 (베타)</b> — 채팅마다 모델과 effort를 자동 선택</li>
+<li><b>프로젝트 태그·비용 코드</b> — 태그별 지출 확인, Admin API 연동</li>
+<li><b>Security Center 정식</b> — 채팅·Cowork·Claude Code 보안 설정 점검</li>
+<li><b>Plugins API 정식, 플러그인 페이지</b> — 조직 플러그인을 자체 도구로 관리</li>
+<li><b>MCP tunnels 정식</b> — 사설망 안의 MCP 서버 연결</li>
+<li><b>IP 허용 목록, Inference hooks 파일 검사</b> — 접속·업로드 통제</li>
+<li><b>Claude Tag 세션 자동 삭제</b> — 비활성 후 삭제, Compliance API</li>
+</ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>어떻게 갱신되나.</b> 30분마다 아래 공식 소스를 확인해, 새 항목이 있으면 Claude가 Team 플랜 관점에서 무엇이 바뀌는지, 해설, 할 일을 정리해 이 페이지에 더합니다. Team과 관계없는 항목(Enterprise 전용, 개인 플랜 전용, 회사 소식)은 건너뜁니다. 원문에 없는 추론은 항목 안에 "(추론)"으로 표시하고, 모든 항목에 원문 링크를 둡니다. 2026년 12월 22일 이전 항목은 직접 정리했고, 9–11월 앱 changelog는 일부만 담겨 있습니다.</p>
+<p><b>출처.</b> <a href="https://claude.com/changelog">claude.com/changelog</a> · <a href="https://platform.claude.com/docs/en/release-notes/overview">API release notes</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Model deprecations</a> · <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">Claude Code CHANGELOG</a> · <a href="https://www.anthropic.com/news">Anthropic news</a></p>
+<p>Anthropic이 운영하는 공식 페이지가 아닙니다. 처리 표시와 필터는 이 브라우저에만 저장됩니다.</p>
+</div>
+</footer>
+
+<script>
+{
+const WHO={admin:'관리자',member:'멤버',code:'Claude Code',api:'API 개발'};
+const PRI={now:'즉시 조치',review:'검토',info:'참고'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const days=s=>Math.round((pd(s)-today)/864e5);
+const kd=s=>{const x=pd(s);return `${x.getMonth()+1}월 ${x.getDate()}일`};
+const kdy=s=>{const x=pd(s);return `${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일`};
+const dd=n=>n>0?`D-${n}`:n===0?'오늘':'지남';
+let store={};try{store=JSON.parse(localStorage.getItem('cub-v1')||'{}')}catch(e){}
+const st={who:store.who||'all',pri:store.pri||'all',done:store.done||{},hide:!!store.hide};
+const save=()=>{try{localStorage.setItem('cub-v1',JSON.stringify(st))}catch(e){}};
+let data=[],DUES=[];
+
+function ruler(){
+  const r=$('ruler'),a=today,last=DUES.length?pd(DUES[DUES.length-1].d):a;
+  const b=new Date(Math.max(+a+30*864e5,+last+12*864e5)),span=b-a;
+  const pos=d=>Math.max(0,Math.min(100,(d-a)/span*100));
+  let h='<div class="line"></div>';
+  for(let t=new Date(a);t<=b;t.setDate(t.getDate()+1)){
+    if(t.getDay()===1)h+=`<div class="tick" style="left:${pos(t)}%"></div>`;
+    if(t.getDate()===1)h+=`<div class="mon" style="left:${pos(t)}%">${t.getMonth()+1}월</div>`;
+  }
+  h+=`<div class="mk dn today" style="left:0"><span class="in"><strong>오늘</strong>${kd(`${a.getFullYear()}-${a.getMonth()+1}-${a.getDate()}`)}</span></div>`;
+  DUES.forEach((x,i)=>{
+    const p=pos(pd(x.d));
+    h+=`<div class="mk ${i%2?'dn':'up'}${p>70?' right':''}" style="left:${p}%"><a class="in" href="#${x.id}"><strong>${kd(x.d)} <em>${dd(days(x.d))}</em></strong>${esc(x.t)}</a></div>`;
+  });
+  r.innerHTML=h;
+}
+
+function figs(){
+  const c=p=>data.filter(x=>x.p===p).length;
+  const open=data.filter(x=>x.p==='now'&&!st.done[x.id]).length;
+  const nx=DUES.find(x=>days(x.d)>=0);
+  $('figs').innerHTML=`<div class="hot"><b>${open}</b><span>남은 즉시 조치 (전체 ${c('now')})</span></div><div><b>${c('review')}</b><span>검토할 항목</span></div><div><b>${c('info')}</b><span>참고 항목</span></div>`+(nx?`<div class="hot"><b>${dd(days(nx.d))}</b><span>다음 마감 · ${kd(nx.d)}</span></div>`:'');
+}
+
+function chips(){
+  $('gWho').innerHTML='<span>대상</span>'+[['all','전체'],...Object.entries(WHO)].map(([k,v])=>`<button class="chip" id="w-${k}" data-w="${k}" aria-pressed="${st.who===k}">${v}</button>`).join('');
+  $('gPri').innerHTML='<span>중요도</span>'+[['all','전체'],...Object.entries(PRI)].map(([k,v])=>`<button class="chip" id="p-${k}" data-p="${k}" aria-pressed="${st.pri===k}">${v}</button>`).join('');
+}
+
+function shown(){
+  const q=$('q').value.trim().toLowerCase();
+  return data.filter(x=>(st.who==='all'||x.who.includes(st.who))&&(st.pri==='all'||x.p===st.pri)&&!(st.hide&&st.done[x.id])&&(!q||[x.t,x.what,x.why,x.act].join(' ').toLowerCase().includes(q)));
+}
+
+function list(){
+  const rows=shown();
+  $('list').innerHTML=rows.length?rows.map(x=>`<article class="row${st.done[x.id]?' done':''}" id="${esc(x.id)}">
+<div class="when"><b>${esc(x.dl||kd(x.d))}</b><span class="pri ${x.p}">${PRI[x.p]}</span></div>
+<div><h3>${esc(x.t)}</h3><p>${esc(x.what)}</p>
+<details><summary>해설</summary><p>${esc(x.why)}</p></details>
+<div class="who">${x.who.map(w=>`<span>${WHO[w]}</span>`).join('')}</div></div>
+<div class="act"><h4>할 일</h4>${x.due?`<p class="due">마감 ${kdy(x.due)} · ${dd(days(x.due))}</p>`:''}<p>${esc(x.act)}</p>
+<label class="tg"><input type="checkbox" id="d-${esc(x.id)}" data-d="${esc(x.id)}"${st.done[x.id]?' checked':''}> 처리함</label>
+<a class="src" href="${esc(x.src)}">원문 보기</a></div>
+</article>`).join(''):'<p class="empty">조건에 맞는 항목이 없습니다.</p>';
+}
+
+function all(){figs();chips();list()}
+
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]'),p=e.target.closest('[data-p]');
+  if(w){st.who=w.dataset.w;save();chips();list()}
+  if(p){st.pri=p.dataset.p;save();chips();list()}
+});
+document.addEventListener('change',e=>{
+  const id=e.target.dataset?.d;
+  if(id){if(e.target.checked)st.done[id]=1;else delete st.done[id];save();figs();list()}
+  if(e.target.id==='hideDone'){st.hide=e.target.checked;save();list()}
+});
+$('q').addEventListener('input',list);
+$('hideDone').checked=st.hide;
+addEventListener('claude:export',e=>e.detail.setRows('#list',data.map(x=>({'날짜':x.dl||x.d,'중요도':PRI[x.p],'업데이트':x.t,'무엇이 바뀌나':x.what,'해설':x.why,'할 일':x.act,'마감':x.due||'','대상':x.who.map(w=>WHO[w]).join(', '),'처리함':st.done[x.id]?'예':'아니오','원문':x.src}))));
+
+fetch('meta.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{
+  if(m.headline)$('headline').textContent=m.headline;
+  if(m.updated){const t=new Date(m.updated);if(!isNaN(t))$('stamp').textContent=`Team 플랜 기준 · 마지막 업데이트 ${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · 30분마다 자동 확인`}
+}).catch(()=>{});
+fetch('updates.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  DUES=j.filter(x=>x.due&&days(x.due)>=0).sort((a,b)=>a.due.localeCompare(b.due)).map(x=>({d:x.due,t:x.dt||x.t,id:x.id})).slice(0,5);
+  ruler();
+  data=j.sort((a,b)=>({now:0,review:1,info:2}[a.p]-{now:0,review:1,info:2}[b.p])||b.d.localeCompare(a.d));
+  all();
+  const h=location.hash.slice(1);if(h&&$(h))$(h).scrollIntoView();
+}).catch(()=>{$('list').innerHTML='<p class="empty">업데이트 목록을 불러오지 못했습니다. 새로고침해 보세요.</p>'});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&!$(h)&&data.some(x=>x.id===h)){st.who='all';st.pri='all';st.hide=false;$('hideDone').checked=false;$('q').value='';chips();list();$(h)?.scrollIntoView()}});
+}
+</script>
+</body>
+</html>

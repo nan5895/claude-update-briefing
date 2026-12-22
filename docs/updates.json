@@ -1,0 +1,404 @@
+[
+ {
+  "id": "opus56",
+  "d": "2026-12-21",
+  "t": "Opus 5.6·Sonnet 5.6 출시, Claude Code 기본 모델로 전환",
+  "who": [
+   "admin",
+   "member",
+   "code"
+  ],
+  "p": "now",
+  "what": "Claude 앱과 Claude Code의 기본 모델이 Opus 5.6/Sonnet 5.6으로 바뀝니다(Enterprise는 관리자가 켜기 전까지 Opus 5.5 유지). API 가격은 MTok당 Opus 5.6 입력 $4·출력 $20, Sonnet 5.6 $2·$10입니다.",
+  "why": "Opus 5.6는 기본적으로 30일 데이터 보존이 필요합니다. 무보존(ZDR) 계약이 없는 Team 조직은 원래 보존 대상이라 실질 변화가 작지만, 민감 데이터를 다루는 프로젝트라면 정책을 다시 볼 때입니다. 장시간 에이전트 코딩용으로 맞춰진 모델이라 Claude Code에서 체감이 가장 큽니다.",
+  "act": "claude update로 최신 버전을 받고 /model에서 기본 모델을 확인하세요. 이전 모델을 유지하려면 ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5 를 설정합니다.",
+  "src": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6"
+ },
+ {
+  "id": "api56",
+  "d": "2026-12-21",
+  "t": "5.6 모델로 바꾸기 전 API 코드 점검",
+  "who": [
+   "api",
+   "code"
+  ],
+  "p": "now",
+  "what": "Sonnet 5.6는 thinking이 항상 켜져 있습니다(기본 effort medium). 두 모델 모두 structured outputs의 스키마 일치가 더는 보장되지 않고, 새 stop reason인 schema_enforcement_failed가 생겼습니다. thinking 요약은 스트리밍되지 않고 한 번에 도착합니다.",
+  "why": "모델 ID만 바꾸면 깨지는 변경입니다. thinking을 끄는 요청, JSON 출력을 그대로 파싱하는 파이프라인, thinking 스트림을 화면에 보여 주는 코드가 영향을 받습니다.",
+  "act": "모델 ID를 바꾸기 전에 schema_enforcement_failed 처리와 재시도를 넣고, thinking disabled 설정을 지우세요. Claude Code에서 CLAUDE_CODE_EXTRA_BODY로 thinking을 끄고 있다면 sonnet 별칭이 오류를 냅니다.",
+  "src": "https://claude.com/changelog/structured-outputs-v2"
+ },
+ {
+  "id": "automode",
+  "d": "2026-12-18",
+  "t": "Claude Code 자동 모드, 2027년 2월 16일에 변경",
+  "who": [
+   "code",
+   "admin"
+  ],
+  "p": "now",
+  "due": "2027-02-16",
+  "what": "2월 16일에 auto mode가 바뀝니다. 그 전에 Claude Code와 관련 제품을 업데이트하고, LLM 게이트웨이를 거친다면 호환 여부를 확인해야 auto mode를 계속 쓸 수 있습니다.",
+  "why": "구버전 Claude Code나 프록시·게이트웨이를 거치는 환경은 마감 뒤 auto mode가 동작하지 않을 수 있습니다(공지 문구에서 추론).",
+  "act": "팀원 모두 claude update로 최신 버전을 받게 하고, 학내 프록시나 게이트웨이를 쓰면 2월 전에 auto mode를 시험해 보세요.",
+  "src": "https://claude.com/changelog/auto-mode-changes-february-16",
+  "dt": "Claude Code 자동 모드 변경"
+ },
+ {
+  "id": "opus45",
+  "d": "2026-11-23",
+  "t": "Opus 4.5 API 은퇴: 2027년 1월 22일",
+  "who": [
+   "api"
+  ],
+  "p": "now",
+  "due": "2027-01-22",
+  "what": "claude-opus-4-5-20251101(별칭 claude-opus-4-5) 호출은 1월 22일부터 오류를 냅니다. 권장 대체는 Opus 5.6, 데이터 보존 조건이 맞지 않으면 Opus 5.5입니다.",
+  "why": "스크립트, 노트북, 배치 작업에 모델 ID를 박아 두었다면 은퇴일에 그대로 실패합니다. 대체 모델이 오히려 저렴합니다($5·$25 → $4·$20).",
+  "act": "코드와 노트북에서 claude-opus-4-5를 검색해 교체하세요.",
+  "src": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "dt": "Opus 4.5 API 은퇴"
+ },
+ {
+  "id": "sonnet45",
+  "d": "2026-11-30",
+  "t": "Sonnet 4.5 API 은퇴 완료",
+  "who": [
+   "api"
+  ],
+  "p": "now",
+  "what": "claude-sonnet-4-5 호출은 Anthropic API에서 이미 오류를 반환합니다(Amazon Bedrock에서는 아직 제공). 권장 대체는 Sonnet 5.5 또는 5.6입니다.",
+  "why": "지난달부터 조용히 실패하고 있는 오래된 스크립트가 있을 수 있습니다.",
+  "act": "claude-sonnet-4-5가 남아 있는 코드를 찾아 Sonnet 5.6으로 바꾸세요.",
+  "src": "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+ },
+ {
+  "id": "m365",
+  "d": "2026-12-09",
+  "t": "Microsoft 365 커넥터 쓰기 도구가 기본으로 켜짐",
+  "who": [
+   "admin"
+  ],
+  "p": "now",
+  "what": "2026년 11월 9일 이전에 추가된 Microsoft 365 커넥터에서, 꺼져 있던 쓰기 도구가 12월 9일부터 순차적으로 '항상 묻기' 상태로 켜집니다.",
+  "why": "사용자가 승인하면 Claude가 메일·파일을 쓰거나 고칠 수 있게 됩니다. 학교 M365 계정을 연결해 두었다면 의도하지 않은 쓰기 권한이 생깁니다.",
+  "act": "M365 커넥터를 쓰는 조직이라면 커넥터 설정에서 쓰기 도구를 계속 허용할지 정하세요. 쓰지 않으면 해당 없습니다.",
+  "src": "https://claude.com/changelog/microsoft-365-write-tools-turning-on"
+ },
+ {
+  "id": "dispatch",
+  "d": "2026-12-11",
+  "t": "Cowork의 Dispatch 종료",
+  "who": [
+   "member"
+  ],
+  "p": "now",
+  "what": "Claude Cowork의 Dispatch가 종료되었습니다. Dispatch 데이터는 한동안 Claude Desktop에서 저장할 수 있습니다.",
+  "why": "저장 가능 기간이 '한동안'으로만 공지되어 언제 닫힐지 모릅니다.",
+  "act": "Dispatch를 썼다면 지금 Claude Desktop에서 데이터를 저장하세요.",
+  "src": "https://claude.com/changelog/dispatch-is-now-retired"
+ },
+ {
+  "id": "ccbreak",
+  "d": "2026-12-21",
+  "dl": "버전 2.1.347–2.1.354",
+  "t": "Claude Code 호환성 변경 모음",
+  "who": [
+   "code"
+  ],
+  "p": "now",
+  "what": "Bash(rm *) 같은 허용 규칙이 xargs를 거친 명령에는 더 이상 적용되지 않고, CLAUDE_CONFIG_DIR를 설정하면 ~/.claude의 지시문이 로드되지 않습니다. git status·diff·log는 auto mode가 아니면 먼저 묻습니다. /usage 토큰 합계가 2–3배 부풀려 보이던 버그가 고쳐져 숫자가 줄어듭니다.",
+  "why": "권한 규칙과 설정 경로에 기대는 자동화가 조용히 달라질 수 있습니다. changelog에는 날짜가 없어 버전으로 표시했습니다.",
+  "act": "업데이트 뒤 /permissions로 규칙을 점검하고, CLAUDE_CONFIG_DIR를 쓰면 지시문을 그 경로로 옮기세요. /usage 수치가 줄어든 것은 정상입니다.",
+  "src": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+ },
+ {
+  "id": "apiver",
+  "d": "2026-10-21",
+  "t": "API 버전 2026-10-21과 SDK 메이저 업데이트",
+  "who": [
+   "api"
+  ],
+  "p": "review",
+  "what": "새 API 버전에서 temperature, top_p, top_k가 빠져 보내면 400 오류가 납니다. Python SDK 2.0.0, TypeScript SDK 1.0.0 등 메이저 버전이 함께 나왔습니다.",
+  "why": "pip install -U anthropic 한 번에 메이저 업데이트가 들어올 수 있습니다. 이전 API 버전에서도 Claude 4.7 이후 모델은 기본값이 아닌 샘플링 값에 400을 냅니다.",
+  "act": "requirements에 SDK 버전을 고정하고, 마이그레이션 가이드를 따라 샘플링 파라미터를 지운 뒤 올리세요.",
+  "src": "https://platform.claude.com/docs/en/release-notes/overview"
+ },
+ {
+  "id": "apicredit",
+  "d": "2026-10-07",
+  "t": "Team 플랜에 매월 API 크레딧 포함",
+  "who": [
+   "admin",
+   "api"
+  ],
+  "p": "review",
+  "what": "Max·Ultra·Team 구독에 매월 API 크레딧이 포함됩니다. Team 도움말도 Standard 좌석 혜택에 'monthly API credits'를 적고 있습니다.",
+  "why": "연구용 스크립트나 작은 배치 실험을 별도 결제 없이 돌릴 수 있는 예산입니다. 금액과 받는 방법은 'API credits for subscribers' 문서에 있습니다(이 페이지에서는 미확인).",
+  "act": "관리자는 문서에서 수령 방법을 확인하고, 쓰지 않고 넘어가는 크레딧이 없게 팀 내 API 실험에 배정하세요.",
+  "src": "https://platform.claude.com/docs/en/release-notes/overview"
+ },
+ {
+  "id": "filexfer",
+  "d": "2026-12-18",
+  "t": "커넥터로 파일 주고받기 정식 출시",
+  "who": [
+   "admin",
+   "member"
+  ],
+  "p": "review",
+  "what": "Claude가 연결된 앱으로 파일을 보내고, 앱의 파일을 저장할 수 있습니다. Team·Enterprise에서는 소유자가 'File transfers'를 켜야 합니다(Claude Code 2.1.354 changelog 기준).",
+  "why": "결과 파일을 Drive 등에 바로 저장할 수 있지만, 데이터가 밖으로 나가는 통로가 하나 더 생깁니다.",
+  "act": "필요하면 소유자가 설정에서 켭니다. 데이터 반출을 통제해야 하면 꺼 둡니다.",
+  "src": "https://claude.com/changelog/files-now-work-with-connectors"
+ },
+ {
+  "id": "mobile",
+  "d": "2026-12-02",
+  "t": "모바일 앱 접근 제어 (Team 소유자)",
+  "who": [
+   "admin"
+  ],
+  "p": "review",
+  "what": "Team·Enterprise 소유자가 조직의 모바일 앱 접근을 제한하거나 막을 수 있습니다. 12월 9일부터는 모바일 브라우저, 푸시 알림, Duet 음성 통화에도 적용됩니다.",
+  "why": "개인 휴대폰에서 연구 데이터가 담긴 대화를 여는 것을 막을 수 있는 첫 수단입니다.",
+  "act": "Organization settings에서 모바일 접근 정책을 정하세요.",
+  "src": "https://claude.com/changelog/control-claude-mobile-access"
+ },
+ {
+  "id": "mcpskills",
+  "d": "2026-12-18",
+  "t": "MCP 서버가 주는 Skills 정식 출시, 기본 켜짐",
+  "who": [
+   "code",
+   "admin"
+  ],
+  "p": "review",
+  "what": "MCP 서버가 도구와 함께 보내는 skills가 정식 기능이 되어 기본으로 켜집니다(changelog는 Pro·Max·Ultra 명시). Claude Code 2.1.353에서도 정식입니다.",
+  "why": "연결한 MCP 서버가 도구뿐 아니라 Claude의 작업 방식을 바꾸는 지시문까지 들여올 수 있다는 뜻입니다.",
+  "act": "쓰지 않거나 출처가 불분명한 MCP 서버를 정리하세요. 조직에서 막으려면 managed setting의 disableDirectMcpSkills를 씁니다.",
+  "src": "https://claude.com/changelog/skills-from-mcp-servers-are-generally-available"
+ },
+ {
+  "id": "computer",
+  "d": "2026-12-04",
+  "t": "Claude Code 컴퓨터 사용 (베타, Team)",
+  "who": [
+   "code",
+   "admin"
+  ],
+  "p": "review",
+  "what": "Claude Code가 승인된 데스크톱 앱을 직접 클릭하고 입력합니다. Team과 Enterprise에서 베타입니다.",
+  "why": "GUI만 있는 분석 소프트웨어 같은 도구를 자동화할 수 있지만, 화면 제어 권한을 주는 기능입니다.",
+  "act": "필요한 앱만 승인해 작은 작업부터 시험하세요.",
+  "src": "https://claude.com/changelog/computer-use-in-claude-code-team-enterprise"
+ },
+ {
+  "id": "ssh",
+  "d": "2026-12-15",
+  "t": "Claude Desktop의 SSH 세션 정식 출시",
+  "who": [
+   "code",
+   "member"
+  ],
+  "p": "review",
+  "what": "Claude Desktop에서 원격 머신에 SSH로 붙어 Claude Code를 실행합니다.",
+  "why": "분석 서버나 HPC에서 일한다면 터미널을 오가지 않고 데스크톱 앱에서 원격 작업을 돌릴 수 있습니다.",
+  "act": "자주 쓰는 서버를 등록해 보세요. 그 전에 서버 정책상 로그인 노드에서 에이전트를 돌려도 되는지 확인하세요.",
+  "src": "https://claude.com/changelog/ssh-sessions-in-claude-desktop-are-generally-available"
+ },
+ {
+  "id": "tag",
+  "d": "2026-12-08",
+  "t": "Slack의 Claude Tag 정식 출시 (Team)",
+  "who": [
+   "admin"
+  ],
+  "p": "review",
+  "what": "Slack 채널에서 Claude를 태그해 일을 맡깁니다. Team·Enterprise 정식. 12월 7일부터 관리자가 Slack 사용자에게 저장소 읽기 전용 GitHub 접근을 줄 수 있습니다.",
+  "why": "도움말에 따르면 Claude Tag는 별도 과금 서비스라 사용 크레딧을 꺼도 요금이 나갈 수 있습니다.",
+  "act": "도입한다면 Services에서 지출 한도를 먼저 정하고, GitHub 접근은 읽기 전용부터 여세요.",
+  "src": "https://claude.com/changelog/claude-tag-in-slack-is-generally-available"
+ },
+ {
+  "id": "science",
+  "d": "2026-12-02",
+  "t": "Claude Science가 Claude 안으로 이동",
+  "who": [
+   "member"
+  ],
+  "p": "review",
+  "what": "Claude 안에서 Claude Science 베타 접근이 순차적으로 열리고, 독립 Claude Science 앱은 닫힙니다.",
+  "why": "연구 그룹이라면 직접 관련 있는 변화입니다. 종료일은 공지에 없습니다.",
+  "act": "독립 앱에 둔 작업물이 있으면 내보내 두고, Claude 안의 새 위치를 확인하세요.",
+  "src": "https://claude.com/changelog/claude-science-moving-into-claude"
+ },
+ {
+  "id": "network",
+  "d": "2026-12-18",
+  "dl": "12월 18일 외",
+  "t": "네트워크·TLS 변경 (프록시 환경)",
+  "who": [
+   "code",
+   "api",
+   "admin"
+  ],
+  "p": "review",
+  "due": "2027-01-05",
+  "what": "API 서버 인증서가 P-384 키로 바뀝니다. Claude Code는 프록시나 사설 CA 뒤의 유료 구독에서 1월 5일부터 일부 요청을 /v1/messages/ 경로로 보내고, 1월 4일부터 웹 세션이 DSA나 구식 Diffie-Hellman만 지원하는 서버와의 연결을 끊습니다.",
+  "why": "학교·병원 네트워크처럼 프록시가 경로를 걸러 내는 곳에서만 문제가 됩니다. Claude Code 항목은 changelog 요약본에서 가져왔습니다.",
+  "act": "프록시가 경로 허용 목록을 쓰면 /v1/messages/를 열어 두세요. TLS 1.2만 쓰는 API 클라이언트는 TLS 1.3이나 P-384를 켜야 합니다.",
+  "src": "https://platform.claude.com/docs/en/release-notes/overview",
+  "dt": "Claude Code 프록시 경로 변경"
+ },
+ {
+  "id": "ccadmin",
+  "d": "2026-12-21",
+  "dl": "버전 2.1.341–2.1.352",
+  "t": "Claude Code 관리 설정 강화",
+  "who": [
+   "admin",
+   "code"
+  ],
+  "p": "info",
+  "what": "pluginRedirects로 사용자를 검증된 플러그인 사본으로 보낼 수 있고, MCP 도구 파라미터 단위로 deny·ask 규칙을 걸 수 있습니다. 잘못된 관리형 sandbox 값은 이제 무시되지 않고 명령을 막거나 시작을 멈춥니다.",
+  "why": "managed settings를 배포한 조직은 업데이트 직후 시작 실패를 겪을 수 있습니다.",
+  "act": "managed-settings를 쓴다면 업데이트 전에 값이 유효한지 확인하세요.",
+  "src": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+ },
+ {
+  "id": "effort",
+  "d": "2026-12-08",
+  "t": "관리자가 Claude Code effort 수준 고정",
+  "who": [
+   "admin",
+   "code"
+  ],
+  "p": "info",
+  "what": "managed settings로 조직 전체 Claude Code의 effort 수준을 고정할 수 있습니다.",
+  "why": "effort가 높을수록 사용량이 빨리 찹니다.",
+  "act": "주간 한도가 빠듯한 팀이라면 기본 effort를 낮춰 고정하는 방안을 검토하세요.",
+  "src": "https://claude.com/changelog/lock-effort-level"
+ },
+ {
+  "id": "duet",
+  "d": "2026-12-10",
+  "t": "Claude Duet 정식 출시",
+  "who": [
+   "member",
+   "admin"
+  ],
+  "p": "info",
+  "what": "메일·캘린더 같은 연결 도구를 먼저 살피는 능동형 에이전트가 연구 프리뷰를 벗어났습니다(Pro·Max·Ultra·Team). 12월 21일부터 조직이 허용하면 모델과 effort를 고를 수 있습니다.",
+  "why": "연결된 메일과 일정을 Claude가 스스로 읽는 기능입니다.",
+  "act": "관리자는 Duet의 모델 선택을 허용할지 정하세요.",
+  "src": "https://claude.com/changelog/claude-duet-out-of-research-preview"
+ },
+ {
+  "id": "verify",
+  "d": "2026-12-18",
+  "t": "Team: 브라우저 작업 중 인증 코드 찾아 입력",
+  "who": [
+   "member"
+  ],
+  "p": "info",
+  "what": "Team 플랜에서 Claude가 브라우저 작업 중 2단계 인증 코드를 찾아, 사용자가 허락하면 입력합니다.",
+  "why": "편하지만 Claude가 메일 등에서 인증 코드를 읽는다는 뜻입니다.",
+  "act": "학교·금융 계정 로그인에는 허락 전에 화면을 확인하세요.",
+  "src": "https://claude.com/changelog/claude-finds-verification-codes"
+ },
+ {
+  "id": "orghome",
+  "d": "2026-12-14",
+  "t": "조직 설정에 Home과 새 메뉴",
+  "who": [
+   "admin"
+  ],
+  "p": "info",
+  "what": "Organization settings에 팀의 다음 할 일을 모은 Home(Team)과, 검색·알림이 있는 새 메뉴(Team·Enterprise)가 생겼습니다.",
+  "why": "이 페이지의 관리자 항목 상당수를 Home에서 바로 처리할 수 있습니다.",
+  "act": "관리자는 Home에 뜨는 권장 설정을 한 번 훑어보세요.",
+  "src": "https://claude.com/changelog/home-in-organization-settings"
+ },
+ {
+  "id": "motion",
+  "d": "2026-12-17",
+  "t": "Sheets·Whiteboards 정식, Motion은 Team에서 정식",
+  "who": [
+   "member"
+  ],
+  "p": "info",
+  "what": "Claude가 팀이 함께 편집하는 시트와 화이트보드를 만들고, Motion으로 차트·텍스트·이미지를 애니메이션으로 만듭니다(Motion은 Team·Enterprise).",
+  "why": "랩 미팅 자료나 공동 트래커를 Claude 안에서 바로 만들 수 있습니다.",
+  "act": "필요할 때 써 보세요. 조치는 필요 없습니다.",
+  "src": "https://claude.com/changelog/claude-motion-is-now-generally-available"
+ },
+ {
+  "id": "design",
+  "d": "2026-12-14",
+  "t": "Claude Design이 Claude 안으로, claude.ai/design 종료",
+  "who": [
+   "member"
+  ],
+  "p": "info",
+  "what": "디자인 작업이 같은 대화 안에서 이어지고, 별도 사이트 claude.ai/design은 12월 14일에 닫혔습니다.",
+  "why": "주소만 바뀐 변화입니다.",
+  "act": "claude.ai/design 북마크를 지우세요.",
+  "src": "https://claude.com/changelog/claude-design-built-into-claude"
+ },
+ {
+  "id": "voice",
+  "d": "2026-12-15",
+  "t": "Claude Code 음성 대화 (베타)",
+  "who": [
+   "code",
+   "member"
+  ],
+  "p": "info",
+  "what": "웹과 데스크톱의 Claude Code에서 음성으로 대화합니다. Pro·Max·Ultra·Team 베타입니다.",
+  "why": "손이 바쁠 때 지시를 주고받는 용도입니다.",
+  "act": "조치는 필요 없습니다.",
+  "src": "https://claude.com/changelog/voice-conversations-in-claude-code"
+ },
+ {
+  "id": "connterm",
+  "d": "2026-12-03",
+  "t": "터미널에서 커넥터 추가",
+  "who": [
+   "code"
+  ],
+  "p": "info",
+  "what": "유료 플랜에서 Claude Code로 원격 MCP 서버를 claude.ai 계정 커넥터로 추가할 수 있습니다.",
+  "why": "Claude Code에서 쓰던 MCP 서버를 웹·데스크톱 앱에서도 쓰게 됩니다.",
+  "act": "조치는 필요 없습니다.",
+  "src": "https://claude.com/changelog/add-connectors-from-your-terminal"
+ },
+ {
+  "id": "fable52",
+  "d": "2026-11-09",
+  "t": "Claude Fable 5.2 출시",
+  "who": [
+   "api",
+   "member"
+  ],
+  "p": "info",
+  "what": "Fable 5.2가 정식 출시됐습니다. MTok당 입력 $8·출력 $40, 1M 컨텍스트. Mythos 5.2는 검증된 조직 한정이며, 둘 다 30일 데이터 보존이 필요합니다.",
+  "why": "가장 어려운 작업용 최상위 모델입니다. Fable 5.1보다 저렴합니다($10·$50).",
+  "act": "Fable 5.1에서 옮긴다면 마이그레이션 가이드의 breaking change 4개를 확인하세요.",
+  "src": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+ },
+ {
+  "id": "haiku55",
+  "d": "2026-10-07",
+  "t": "Haiku 5.5 출시, Sonnet 5.5 캐시 가격 인하",
+  "who": [
+   "api"
+  ],
+  "p": "info",
+  "what": "Haiku 5.5: 1M 컨텍스트, 출력 128k, 입력 MTok당 $0.10부터. Sonnet 5.5 캐시 읽기는 $0.20에서 $0.10으로 내렸습니다.",
+  "why": "대량 분류·요약 파이프라인의 비용을 크게 줄일 수 있는 모델입니다.",
+  "act": "Haiku 4.5를 쓰는 파이프라인은 Haiku 5.5로 비용과 품질을 비교해 보세요.",
+  "src": "https://platform.claude.com/docs/en/release-notes/overview"
+ }
+]

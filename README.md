@@ -5,7 +5,7 @@ Anthropic의 Claude 앱·Claude Code·API 업데이트를 Team 플랜 관점에�
 
 ## 동작 방식
 
-GitHub Actions가 30분마다 `scripts/update.py`를 실행합니다.
+GitHub Actions가 매일 오전 9시(KST)쯤 `scripts/update.py`를 실행합니다.
 
 1. 공식 소스를 읽습니다: [Claude changelog RSS](https://claude.com/changelog/rss.xml),
    [Claude Platform 릴리스 노트](https://platform.claude.com/docs/en/release-notes/overview),

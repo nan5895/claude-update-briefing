@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude 업데이트 브리핑</title>
-<meta name="claude:search" content="Anthropic Claude의 앱, Claude Code, API 업데이트를 Team 플랜 관점에서 정리한 브리핑 페이지입니다. 공식 소스를 30분마다 확인해 자동으로 갱신되며, 항목마다 무엇이 바뀌는지, 해설, 해야 할 일을 적고, 다가오는 마감일을 가로 눈금자로 보여 줍니다. 대상과 중요도로 거르고, 처리한 항목을 체크할 수 있습니다. 릴리스 노트 요약, 체인지로그 다이제스트, 관리자 체크리스트 성격의 페이지입니다.">
+<meta name="claude:search" content="Anthropic Claude의 앱, Claude Code, API 업데이트를 Team 플랜 관점에서 정리한 브리핑 페이지입니다. 공식 소스를 매일 오전 확인해 자동으로 갱신되며, 항목마다 무엇이 바뀌는지, 해설, 해야 할 일을 적고, 다가오는 마감일을 가로 눈금자로 보여 줍니다. 대상과 중요도로 거르고, 처리한 항목을 체크할 수 있습니다. 릴리스 노트 요약, 체인지로그 다이제스트, 관리자 체크리스트 성격의 페이지입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -107,7 +107,7 @@ footer p{max-width:80ch}
 </style>
 </head>
 <body>
-<header class="top"><b>Claude 업데이트 브리핑</b><span id="stamp">Team 플랜 기준 · 30분마다 자동 확인</span></header>
+<header class="top"><b>Claude 업데이트 브리핑</b><span id="stamp">Team 플랜 기준 · 매일 오전 9시 자동 확인</span></header>
 
 <section class="band">
 <div class="wrap">
@@ -179,7 +179,7 @@ footer p{max-width:80ch}
 
 <footer class="band">
 <div class="wrap">
-<p><b>어떻게 갱신되나.</b> 30분마다 아래 공식 소스를 확인해, 새 항목이 있으면 Claude가 Team 플랜 관점에서 무엇이 바뀌는지, 해설, 할 일을 정리해 이 페이지에 더합니다. Team과 관계없는 항목(Enterprise 전용, 개인 플랜 전용, 회사 소식)은 건너뜁니다. 원문에 없는 추론은 항목 안에 "(추론)"으로 표시하고, 모든 항목에 원문 링크를 둡니다. 2026년 12월 22일 이전 항목은 직접 정리했고, 9–11월 앱 changelog는 일부만 담겨 있습니다.</p>
+<p><b>어떻게 갱신되나.</b> 매일 오전 9시에 아래 공식 소스를 확인해, 새 항목이 있으면 Claude가 Team 플랜 관점에서 무엇이 바뀌는지, 해설, 할 일을 정리해 이 페이지에 더합니다. Team과 관계없는 항목(Enterprise 전용, 개인 플랜 전용, 회사 소식)은 건너뜁니다. 원문에 없는 추론은 항목 안에 "(추론)"으로 표시하고, 모든 항목에 원문 링크를 둡니다. 2026년 12월 22일 이전 항목은 직접 정리했고, 9–11월 앱 changelog는 일부만 담겨 있습니다.</p>
 <p><b>출처.</b> <a href="https://claude.com/changelog">claude.com/changelog</a> · <a href="https://platform.claude.com/docs/en/release-notes/overview">API release notes</a> · <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations">Model deprecations</a> · <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">Claude Code CHANGELOG</a> · <a href="https://www.anthropic.com/news">Anthropic news</a></p>
 <p>Anthropic이 운영하는 공식 페이지가 아닙니다. 처리 표시와 필터는 이 브라우저에만 저장됩니다.</p>
 </div>
@@ -267,7 +267,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',data.map(x=>({'날�
 
 fetch('meta.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{
   if(m.headline)$('headline').textContent=m.headline;
-  if(m.updated){const t=new Date(m.updated);if(!isNaN(t))$('stamp').textContent=`Team 플랜 기준 · 마지막 업데이트 ${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · 30분마다 자동 확인`}
+  if(m.updated){const t=new Date(m.updated);if(!isNaN(t))$('stamp').textContent=`Team 플랜 기준 · 마지막 업데이트 ${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · 매일 오전 9시 자동 확인`}
 }).catch(()=>{});
 fetch('updates.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   DUES=j.filter(x=>x.due&&days(x.due)>=0).sort((a,b)=>a.due.localeCompare(b.due)).map(x=>({d:x.due,t:x.dt||x.t,id:x.id})).slice(0,5);

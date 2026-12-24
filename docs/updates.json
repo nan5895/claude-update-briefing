@@ -1,5 +1,48 @@
 [
  {
+  "id": "advisor-off",
+  "d": "2026-12-22",
+  "t": "Claude Code 실험 기능 advisor, 2027년 1월 5일부터 꺼짐",
+  "who": [
+   "code"
+  ],
+  "p": "now",
+  "what": "2027년 1월 5일부터 Anthropic의 API와 앱으로 쓰는 Claude Code(CLI, Claude Desktop, VS Code)에서 실험 기능 advisor가 꺼집니다. 당분간은 환경 변수로 다시 켤 수 있고, 켜면 advisor 호출이 플랜 사용 한도에 포함되거나 과금됩니다.",
+  "why": "서버에서 advisor에 기대 작업하던 멤버는 1월 5일 이후 동작이 달라집니다. Anthropic은 더 강한 모델의 의견이 필요하면 그 모델을 쓰는 subagent를 요청하라고 안내합니다.",
+  "act": "advisor를 쓰고 있다면 1월 5일 전에 해당 모델로 subagent를 쓰는 방식으로 바꾸거나, 문서에서 다시 켜는 환경 변수를 확인해 두세요.",
+  "src": "https://claude.com/changelog/claude-code-advisor-turns-off-by-default",
+  "due": "2027-01-05",
+  "dt": "Claude Code advisor 꺼짐"
+ },
+ {
+  "id": "opus56-retention",
+  "d": "2026-12-21",
+  "t": "API의 Opus 5.6은 데이터 30일 보관 조건으로 제공",
+  "who": [
+   "api",
+   "admin"
+  ],
+  "p": "info",
+  "what": "셀프 서비스 Claude Platform 고객은 Opus 5.6을 데이터 보관 조건으로 쓰며, 데이터는 30일간 저장된 뒤 일부 예외를 빼고 삭제됩니다. Zero Data Retention(ZDR)은 엔터프라이즈 고객에게 제공되고, 담당 계정 팀이 없는 회사는 Verification Portal로 ZDR을 신청할 수 있습니다. Free·Pro·Max·Ultra 플랜은 변경이 없습니다.",
+  "why": "Python 스크립트로 Opus 5.6에 연구 데이터를 보내면 30일간 보관된다는 점을 알고 있어야 합니다. 민감한 데이터를 다룬다면 기관 규정과 맞는지 확인이 필요할 수 있습니다(추론).",
+  "act": "민감 데이터를 API로 보낸다면 보관 조건을 검토하고, 필요하면 Verification Portal에서 ZDR 신청을 검토하세요.",
+  "src": "https://claude.com/changelog/claude-opus-5-6-data-retention"
+ },
+ {
+  "id": "otel-apikey",
+  "d": "2026-12-22",
+  "t": "Console API 키로는 텔레메트리 대상을 보고 테스트만 가능",
+  "who": [
+   "admin",
+   "api"
+  ],
+  "p": "info",
+  "what": "Admin API 키를 포함한 API 키는 이제 텔레메트리(OpenTelemetry) 대상을 조회·테스트만 할 수 있고 추가·변경·삭제는 할 수 없습니다. 변경하려면 Console의 OpenTelemetry 설정, 관리자로 `ant auth login --admin --profile otel-setup` 실행, 또는 서비스 계정의 org:admin 토큰을 써야 합니다.",
+  "why": "API 키로 텔레메트리 설정을 자동화해 두었다면 그 스크립트가 실패할 수 있습니다(추론).",
+  "act": "텔레메트리 대상을 API 키로 관리하던 스크립트가 있으면 Console 설정이나 `ant auth login --admin` 방식으로 바꾸세요.",
+  "src": "https://claude.com/changelog/api-keys-view-telemetry-destinations"
+ },
+ {
   "id": "duet-model",
   "d": "2026-12-21",
   "t": "Claude Duet에서 모델과 effort 수준 선택 가능",
